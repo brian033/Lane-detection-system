@@ -96,7 +96,7 @@ The system is implemented in Python using the OpenCV library for image processin
    The GUI is built using PySide6 (Qt for Python). It utilizes `QThread` to handle video processing asynchronously, ensuring that the interface remains responsive during heavy computation. The integration of Matplotlib (`FigureCanvasQTAgg`) allows for the seamless embedding of the deviation plot within the Qt application window.
 
 5. RESULTS
-The system was tested on standard dashcam footage of highway driving. The Hough Transform-based approach successfully detected lane markings in real-time. The lateral deviation estimation provided a stable and consistent metric that accurately reflected the vehicle's drift within the lane. The GUI proved to be an effective tool for visualizing the impact of different parameters, particularly in challenging lighting conditions where edge detection sensitivity needed adjustment.
+The system was tested on standard dashcam footage of highway driving [4]. The Hough Transform-based approach successfully detected lane markings in real-time. The lateral deviation estimation provided a stable and consistent metric that accurately reflected the vehicle's drift within the lane. The GUI proved to be an effective tool for visualizing the impact of different parameters, particularly in challenging lighting conditions where edge detection sensitivity needed adjustment.
 
 6. CONCLUSION
 This project successfully demonstrates a real-time lane detection and deviation estimation system using classical image processing. The resulting application provides a practical tool for understanding the mechanics of lane detection algorithms. Future work will focus on handling curved roads by implementing perspective transformation and polynomial fitting, as well as integrating the deviation metric into a closed-loop control simulation.
@@ -105,3 +105,4 @@ REFERENCES
 [1]  OpenCV Team, "OpenCV-Python Tutorials," https://docs.opencv.org/master/d6/d00/tutorial_py_root.html
 [2]  R. C. Gonzalez and R. E. Woods, [Digital Image Processing], Pearson, 4th Edition (2018).
 [3]  J. Canny, "A Computational Approach to Edge Detection," IEEE Transactions on Pattern Analysis and Machine Intelligence, 8(6), 679-698 (1986).
+[4]  Udacity, "CarND-LaneLines-P1," GitHub Repository, https://github.com/udacity/CarND-LaneLines-P1

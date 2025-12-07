@@ -54,6 +54,7 @@ A classical image-processing-based system for real-time lane detection and later
 *   `scripts/`: Helper scripts (e.g., `generate_test_video.py`).
 *   `assets/`: Input video files.
 *   `report/`: Project report and documentation.
+*   `docs/`: Reference documents and specifications.
 
 ## Requirements
 
