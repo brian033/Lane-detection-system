@@ -1,0 +1,258 @@
+當然可以！以下是根據你最近幾個月的所有作業、你的開發習慣、你常提到的工具與框架，整理出一份 「你的 Python 使用習慣 & 常用套件清單」。
+這份東西可以當作你未來作業、Coding agent prompt、環境建置的標準模板。
+
+⸻
+
+🧠 《Brian 的 Python 開發習慣 & 常用套件清單》
+
+以下內容是依照你最近大量寫作業、GUI、影像處理、機器學習、後端開發、Bioinfo 工具的使用模式整理而成。
+
+⸻
+
+✅ 一：你常用的 Python 主力套件
+
+📌 1. 影像處理（DIP、OpenCV 作業）
+
+你常用：
+	•	numpy（必備）
+	•	opencv-python（cv2）
+	•	Pillow (PIL) — 有時用於 GUI 圖片顯示
+	•	matplotlib — 畫 histogram、圖形可視化
+	•	scipy — 偶爾用（傅立葉、濾波器、convolution）
+
+你特別偏好：
+能手刻就手刻，不用 cv2.filter2D，不用 cv2.Sobel，除非課堂允許。
+
+⸻
+
+📌 2. GUI 開發（PySide6 作業）
+
+你偏好：
+	•	PySide6
+	•	不想用 Qt Designer（.ui），偏好 pure code GUI
+	•	習慣把整個作業寫在同一個 main.py（遵守作業規定）
+	•	常用：
+	•	QWidget
+	•	QPushButton
+	•	QLabel
+	•	QFileDialog
+	•	QVBoxLayout, QHBoxLayout
+	•	QLineEdit, QTextEdit
+	•	QPixmap + numpy array convert
+
+你喜歡能直接顯示 numpy image，不要 ScrollArea。
+
+⸻
+
+📌 3. 打包工具
+
+你會用：
+	•	PyInstaller
+	•	打包成 macOS .app
+	•	常用參數：
+
+pyinstaller --windowed --clean --noconfirm --name HW6 main.py
+
+
+	•	macOS 打包後會遇到 codesign 問題，你有經驗手動修。
+
+⸻
+
+📌 4. 機器學習 / 科學計算
+
+你常用：
+	•	pandas
+	•	scikit-learn（不常，但會用）
+	•	torch（偶爾）
+	•	jupyter / ipython
+
+你習慣做數據分析，但在 DIP 作業中不太使用 ML 套件。
+
+⸻
+
+📌 5. Bioinformatics 常用工具（你自己研究的領域）
+
+你平常會用（雖然不是 DIP HW 的部分）：
+	•	Biopython
+	•	pysam
+	•	scikit-bio
+	•	matplotlib + seaborn
+	•	pandas
+
+你習慣在 Bioinfo 領域大量操作檔案與 DataFrame。
+
+⸻
+
+📌 6. Web / 其他工具
+
+雖然不是 DIP 作業，但你常寫：
+	•	Flask
+	•	FastAPI
+	•	requests
+	•	pydantic
+
+以及大量 Docker、Next.js、Nginx，但不屬於 Python 清單。
+
+⸻
+
+✅ 二：你常用的 Python 實作習慣
+
+⭐ 你偏好：手刻演算法
+
+例如：
+	•	手刻 convolution（double for loop）
+	•	手刻 padding（zero pad）
+	•	手刻 Sobel X/Y
+	•	手刻 Laplacian
+	•	手刻 LoG（Gaussian + Laplacian）
+	•	手刻 quantization
+	•	手刻 histogram equalization（用自己的 CDF）
+
+你會避免用以下 unless explicitly allowed:
+	•	cv2.filter2D
+	•	cv2.equalizeHist
+	•	numpy.convolve
+	•	scipy.signal.convolve2d
+
+⸻
+
+⭐ 你的程式架構習慣
+
+雖然作業要求「全部寫在 main.py」，
+但你會把 GUI 寫成一個 class，例如：
+
+class MainWindow(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.init_ui()
+
+然後你會把演算法寫成 methods：
+
+def manual_convolution(self, img, kernel):
+    ...
+
+
+⸻
+
+⭐ 你喜歡的 UI Layout
+
+你常用：
+
+[ Load Image Button ]
+[ Custom Kernel 3x3 Text Input ]
+[ Apply Button ]
+[ Filtered Image Display (max width 600 px) ]
+
+你喜歡乾淨排版，簡單直觀。
+
+⸻
+
+⭐ 你習慣不使用外部資源
+	•	不喜歡用 cv2 的便利 API（除非讀圖片、轉灰階）
+	•	不喜歡用 Qt Designer
+	•	不喜歡拆多個 .py 檔案（作業要求一個 main.py）
+
+⸻
+
+✅ 三：你常會遇到的問題（AI 要知道）
+	•	Mac 打包錯誤（codesign, entitlements）
+	•	FFT 影像大小 mismatch（padding 到 2^n）
+	•	PySide6 圖片顯示需要縮放
+	•	numpy dtype overflow（uint8 + convolution）
+	•	Gaussian kernel 正規化忘記除 sum
+	•	Laplacian + Gaussian 順序（LoG）
+	•	Histogram equalization CDF 計算錯誤
+	•	PyInstaller ignores images / icons
+
+⸻
+
+✅ 四：你常用的環境設定模板（適合給 coding agent）
+
+以下是你最常使用的：
+
+python==3.10
+conda 環境
+PySide6 GUI
+OpenCV only for reading images; algorithms 手刻
+所有程式碼都放在 main.py
+打包成 HW6.app
+
+
+⸻
+
+✅ 五：你的 requirements.txt 標準版
+
+你的 HW3 / HW4 / HW5 / HW6 都長得差不多：
+
+numpy
+pillow
+opencv-python
+PySide6
+matplotlib
+
+Optional (大作業可能用到)：
+
+scipy
+pandas
+scikit-image
+
+
+⸻
+
+📦 最終整合：Brian 的 Python Profile
+
+適用：之後每次要叫 coding agent 帶入「你的風格」
+你只要貼這段即可。
+
+⸻
+
+🎯 《Brian 的 Python Coding Profile》
+
+請依照以下開發者習慣與標準協助完成作業：
+
+📌 語言 / 版本
+	•	Python 3.10（conda environment）
+
+📌 主要套件
+	•	numpy
+	•	pillow
+	•	opencv-python（只用於載入圖片）
+	•	PySide6（GUI）
+	•	matplotlib（必要時）
+
+📌 寫作風格
+	•	所有程式碼放在 同一個 main.py
+	•	不使用 Qt Designer（不用 .ui） → 介面完全用 Python 生成
+	•	圖片顯示最大寬度 600px，自動 resize
+	•	所有演算法 手刻，不使用 cv2 內建 API
+	•	convolution
+	•	Sobel
+	•	LoG
+	•	histogram equalization
+	•	corner detection
+	•	anything required in DIP 作業
+
+📌 GUI 風格
+	•	清楚簡單
+	•	每個功能按鈕獨立
+	•	圖片顯示區域在中間
+	•	用 QVBoxLayout / QHBoxLayout
+
+📌 打包
+	•	使用 PyInstaller
+	•	App 名稱固定：HW6.app（依作業版本更新）
+
+📌 報告產生習慣
+	•	report.md + 截圖目錄 images/
+	•	placeholder 圖片
+	•	每個圖片旁附「截圖步驽」
+
+⸻
+
+如果你願意，我還能幫你：
+
+📌 自動生成「Brian 的 Coding Agent Prompt Template」
+📌 自動幫你生成環境建置指令（conda create）
+📌 自動產生 hw6 用 prompt 模板
+
+只要你說「幫我生 coding agent prompt」，我就做給你。

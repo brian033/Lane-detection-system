@@ -1,0 +1,244 @@
+📘 Lane Deviation Estimation System – Full Technical Specification
+
+1. System Overview
+
+This project implements a classical image-processing–based system to detect road lane boundaries from dashcam video and compute the vehicle’s lateral deviation from the lane center over time. The system outputs both:
+	1.	Annotated video showing detected lane lines
+	2.	A time-series plot of lateral deviation (in pixels or centimeters)
+
+The system does not rely on deep learning, and uses only traditional image processing (Canny, Hough, ROI masking, etc.).
+
+⸻
+
+2. Input / Output Specification
+
+2.1 Input
+
+Type	Description
+Video File (MP4, AVI)	Dashcam-style forward-facing road video (720p–1080p recommended)
+Parameters	Canny thresholds, Hough parameters, ROI mask shape
+Optional Input	Video FPS override (if metadata missing)
+
+Constraints
+	•	Camera approximately centered on vehicle.
+	•	Road with visible left/right lane markings.
+	•	Frame rate ≥ 20 FPS preferred.
+
+⸻
+
+2.2 Output
+
+Primary Outputs
+	1.	Processed Video
+	•	Each frame shows left lane line, right lane line, and lane center.
+	•	Overlay of the computed vehicle offset.
+	2.	Lateral Deviation Time-Series Plot
+	•	x-axis: time (seconds)
+	•	y-axis: deviation in pixels or calibrated centimeters
+	•	Positive value = vehicle shifted right
+	•	Negative value = vehicle shifted left
+
+Optional Outputs
+	•	CSV file:
+
+time,offset_px
+0.00, 12
+0.03, 14
+0.06, 9
+...
+
+
+
+⸻
+
+3. System Architecture
+
+3.1 Pipeline Overview
+
+Video → Preprocessing → ROI Mask → Edge Detection →
+Hough Transform → Lane Classification → Lane Center Estimate →
+Offset Computation → Time-Series Plot → Output Video
+
+
+⸻
+
+4. Detailed Functional Specifications
+
+4.1 Preprocessing Module
+
+Inputs
+
+Raw frame (RGB)
+
+Outputs
+
+Grayscale, blurred frame
+
+Steps
+	1.	Convert RGB → Grayscale
+	2.	Apply Gaussian Blur (kernel size 5×5 or 7×7)
+
+Parameters
+	•	blur_kernel_size: default (5, 5)
+
+⸻
+
+4.2 ROI Masking Module
+
+Purpose
+
+Remove irrelevant areas (sky, buildings, trees, opposite lanes)
+
+Design
+
+Default: trapezoid mask
+
+Top width: 40–60% of frame width
+Bottom width: 100%
+Height: bottom 55% of frame
+
+Output
+
+Masked grayscale image
+
+⸻
+
+4.3 Edge Detection Module
+
+Method
+
+Canny edge detection
+
+Parameters
+	•	threshold1 = 50
+	•	threshold2 = 150
+(tunable during analysis)
+
+Output
+
+Binary edge map
+
+⸻
+
+4.4 Lane Line Detection Module
+
+Method
+
+Probabilistic Hough Transform
+
+Parameters
+	•	rho = 1
+	•	theta = 1°
+	•	threshold = 20–50
+	•	minLineLength = 30–60
+	•	maxLineGap = 20–30
+
+Features
+	•	Reject lines with slope near 0 (horizontal noise)
+	•	Classify lines:
+	•	slope < 0 → left lane
+	•	slope > 0 → right lane
+
+Output
+
+Smoothed left & right lane lines (average line or least-squares fit)
+
+⸻
+
+4.5 Lane Center Computation Module
+
+For a selected y value (e.g., bottom 20% of frame):
+
+x_left(y) = intersection of left lane line
+x_right(y) = intersection of right lane line
+
+x_center = (x_left + x_right) / 2
+x_vehicle = frame_width / 2
+
+offset = x_vehicle − x_center
+
+Output
+
+Offset value per frame (pixels)
+
+⸻
+
+4.6 Lateral Deviation Time-Series Generator
+
+Inputs
+	•	offsets[]
+	•	video fps
+
+Output
+	•	Matplotlib plot (PNG)
+	•	Optional CSV file
+
+Graph Requirements
+	•	Title: “Vehicle Lateral Deviation Over Time”
+	•	x-axis: time (sec)
+	•	y-axis: offset (px)
+	•	Red zero-line indicating ideal center alignment
+
+⸻
+
+4.7 Processed Video Renderer
+
+Overlay Elements
+	•	Detected left & right lane lines
+	•	Lane center line
+	•	Current offset value
+	•	ROI polygon (optional)
+
+Output
+
+MP4 video, same resolution as input.
+
+⸻
+
+5. System Constraints & Limitations
+	•	Works best on roads with clear lane markings.
+	•	Hough Transform struggles with:
+	•	heavy shadows
+	•	nighttime faint lanes
+	•	dashed line discontinuities
+	•	Curved lanes may require polynomial fitting (optional upgrade).
+	•	No deep learning used (by design for this course).
+
+⸻
+
+6. Evaluation Plan
+
+Your final report可以根據以下方法進行分析：
+
+6.1 Parameter Sensitivity
+	•	Compare 3 different Canny thresholds
+	•	Compare 3 Hough parameter sets
+
+6.2 Condition Robustness
+	•	Bright daylight vs cloudy
+	•	Straight vs slight curve roads
+	•	Presence of shadows
+
+6.3 Quantitative Metrics
+	•	Offset signal smoothness (variance)
+	•	Stability region detection
+	•	Frame processing FPS
+
+⸻
+
+7. Tools & Libraries
+
+Tool	Purpose
+Python 3.10+	Implementation
+OpenCV	All image processing operations
+NumPy	Mathematical operations
+Matplotlib	Time-series plotting
+FFmpeg (optional)	Video compression
+
+
+⸻
+
+8. References
+
+(與 proposal 相同即可，這邊略)
+

@@ -1,0 +1,115 @@
+Lane Detection and Lateral Deviation Estimation from Dashcam Video
+1. Project Topic
+The proposed project aims to develop a classical image-processing–based system for detecting road lane boundaries from dashcam video and estimating the vehicle’s lateral deviation from the lane center over time. The system will generate a time-series plot of the lateral offset, which is analogous to the lateral error input commonly used in lane-keeping assist (LKA) systems in advanced driver-assistance systems (ADAS).
+2. Objectives
+The main objectives of this term project are:
+Lane Boundary Detection:
+
+ Implement a robust lane-detection pipeline using traditional image-processing techniques (e.g., region-of-interest masking, edge detection, and Hough Transform).
+
+
+Lane Center Estimation:
+
+ Compute the instantaneous lane center line by averaging the detected left and right lane boundaries.
+
+
+Vehicle Lateral Deviation Measurement:
+
+ Estimate the vehicle’s lateral offset by comparing the lane center to the camera’s image center for every video frame.
+
+
+Time-Series Visualization:
+
+ Produce a line chart showing the lateral deviation as a function of time across the entire dashcam video.
+
+
+Result Analysis:
+
+ Analyze the system’s performance under different lighting conditions, parameter settings, and noise levels.
+
+
+The final output will include not only lane visualization on video frames but also a quantitative plot describing the vehicle’s stability and deviation over time.
+3. Research Methods
+The project will adopt a fully classical (non-deep-learning) image-processing approach, aligned with the course content. The planned methods include:
+3.1 Preprocessing and Region of Interest (ROI)
+Convert each frame to grayscale.
+
+
+Apply Gaussian smoothing to suppress noise.
+
+
+Define a trapezoidal Region of Interest to isolate the road area and remove irrelevant structures (sky, buildings, vehicles, etc.).
+
+
+3.2 Edge Detection
+Apply Canny edge detection to obtain prominent lane edges.
+
+
+Adjust thresholds and compare different parameter combinations to ensure robustness.
+
+
+3.3 Lane Line Extraction using Hough Transform
+Use the Probabilistic Hough Line Transform to detect straight line segments representing lane boundaries.
+
+
+Classify detected lines into left and right lanes using slope polarity.
+
+
+Perform line averaging or least-squares fitting to obtain two stable lane lines.
+
+
+3.4 Lane Center and Deviation Computation
+For a selected reference row (e.g., bottom 1/3 of the frame), compute the x-coordinates of the left and right lane lines.
+
+
+Compute lane center:
+
+
+
+Estimate vehicle lateral offset by comparing lane center to the image center:
+
+
+
+3.5 Time-Series Plot Generation
+Record offset(t) for each frame.
+
+
+Convert frame index to time based on video FPS.
+
+
+Generate a line plot showing deviation vs. time.
+
+
+Analyze drift patterns and stability.
+
+
+3.6 Evaluation
+Evaluate results using multiple conditions:
+
+
+bright daylight vs. cloudy vs. nighttime
+
+
+different road shapes (straight vs. curved)
+
+
+parameter sensitivity (Canny threshold, Hough parameters)
+
+
+The system will be implemented using Python + OpenCV, as permitted by the project guidelines.
+4. Expected Contributions
+This project demonstrates a complete classical imaging pipeline applied to a real-world problem. Beyond lane detection, the computation of a quantitative deviation signal provides meaningful interpretation for vehicular stability and can be viewed as a preliminary input for lane-keeping control systems. The project bridges fundamental image-processing concepts with practical ADAS applications.
+5. References
+R. C. Gonzalez and R. E. Woods, Digital Image Processing, 4th ed., Pearson, 2018.
+
+
+D. Ballard, “Generalizing the Hough Transform to Detect Arbitrary Shapes,” Pattern Recognition, 13(2): 111–122, 1981.
+
+
+J. Canny, “A Computational Approach to Edge Detection,” IEEE Transactions on Pattern Analysis and Machine Intelligence, 8(6): 679–698, 1986.
+
+
+OpenCV Documentation – Image Processing Modules: https://docs.opencv.org
+
+
+

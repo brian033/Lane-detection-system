@@ -1,0 +1,107 @@
+Real-time Lane Detection and Lateral Deviation Estimation from Dashcam Video
+
+[Your Name]
+Department of Computer Science, [Your University]
+
+ABSTRACT
+This paper presents a classical image-processing-based system for real-time lane detection and lateral deviation estimation from dashcam video. The system utilizes a pipeline consisting of Region of Interest (ROI) selection, Canny edge detection, and the Probabilistic Hough Transform to identify lane boundaries. A key feature of the system is the estimation of the vehicle's lateral deviation from the lane center, providing a quantitative metric analogous to inputs used in Lane Keeping Assist (LKA) systems. The implementation includes a comprehensive Graphical User Interface (GUI) developed with PySide6, allowing for real-time parameter tuning, video scrubbing, and dynamic visualization of the deviation metric. The system demonstrates robust performance on highway driving scenarios and provides a modular foundation for future enhancements such as curved lane detection.
+
+Keywords: Lane Detection, Hough Transform, Computer Vision, ADAS, Lateral Deviation, OpenCV, Real-time Processing
+
+1. INTRODUCTION
+Lane detection is a fundamental component of Advanced Driver-Assistance Systems (ADAS) and autonomous vehicles. The ability to accurately identify lane boundaries and estimate the vehicle's position relative to the lane center is critical for features such as Lane Departure Warning (LDW) and Lane Keeping Assist (LKA). While modern approaches often rely on deep learning, classical image processing techniques offer a computationally efficient and interpretable alternative for specific operational domains.
+
+This project aims to develop a robust, real-time lane detection system using classical computer vision techniques. The primary objectives are to detect lane markings from a monocular dashcam video, calculate the vehicle's lateral deviation from the center of the lane, and provide a user-friendly interface for analyzing the system's performance.
+
+2. UI DESIGNS
+
+   2.1 Overview of the GUI Interface
+   The graphical user interface (GUI) is designed with a modular 3x2 grid layout to provide comprehensive visibility into the internal processing states of the lane detection algorithm. The dark-themed interface minimizes eye strain and highlights the visual data. The layout is organized logically, with the final output taking precedence at the top-left, followed by intermediate processing steps and control parameters. This design allows for immediate visual feedback when tuning parameters, making it an effective tool for both demonstration and debugging.
+
+   2.2 Control Bar
+   Located at the top of the window, the Control Bar serves as the command center for the application. It contains the "Load Video" button to import dashcam footage, a "Re-calculate" button to trigger a full re-analysis of the deviation plot after parameter changes, and a "Play/Pause" toggle. A full-width progress slider allows for real-time scrubbing, enabling the user to quickly navigate to specific events or frames within the video.
+
+   2.3 Interface Components
+   The main workspace is divided into six distinct panels, each serving a specific diagnostic purpose:
+
+   [Figure 1: Final Result Panel]
+   **Final Result**: This panel displays the processed video output. It overlays the detected lane boundaries (green lines) and the calculated lane center (blue line) onto the original frame. A text overlay provides the real-time lateral deviation value in pixels.
+
+   [Figure 2: Canny Parameters Panel]
+   **Canny Parameters**: This control group contains sliders for adjusting the hysteresis thresholds of the Canny edge detector. The "Low Threshold" and "High Threshold" sliders allow the user to filter out noise and control the sensitivity of edge detection dynamically.
+
+   [Figure 3: Canny Edges Panel]
+   **Canny Edges**: This view visualizes the raw output of the edge detection stage. It shows a binary image where white pixels represent detected edges. This intermediate view is crucial for understanding what features the algorithm is actually "seeing" before line detection is applied.
+
+   [Figure 4: Hough Parameters Panel]
+   **Hough Parameters**: This section provides fine-grained control over the Probabilistic Hough Transform. Users can adjust the "Threshold" (minimum votes to accept a line), "Min Line Length" (to reject short noise segments), and "Max Line Gap" (to connect broken lane markings).
+
+   [Figure 5: ROI Mask Panel]
+   **ROI Mask**: This panel shows the edge map after the Region of Interest (ROI) mask has been applied. It demonstrates how the system isolates the road surface by cropping out irrelevant areas like the sky and hood, ensuring that the Hough Transform only processes relevant edge data.
+
+   [Figure 6: Lateral Deviation Plot Panel]
+   **Lateral Deviation Plot**: The final panel presents a time-series graph of the vehicle's lateral deviation. The system pre-calculates this data for the entire video upon loading. A vertical red cursor moves in sync with the video playback, providing a temporal context to the instantaneous deviation values observed in the video overlay.
+
+3. METHODOLOGY
+The proposed system follows a sequential processing pipeline: preprocessing, edge detection, line detection, and deviation analysis.
+
+   3.1 Preprocessing
+   The input video frames are first converted to grayscale to reduce computational complexity. A Gaussian blur (kernel size 5x5) is applied to suppress high-frequency noise. The Gaussian kernel $G(x, y)$ is defined as:
+
+        G(x, y) = (1 / (2 * pi * sigma^2)) * exp(-(x^2 + y^2) / (2 * sigma^2))      (1)
+
+   A Region of Interest (ROI) mask is then applied to focus the processing on the lower portion of the frame where lane markings are expected, filtering out the sky and surrounding scenery.
+
+   3.2 Edge Detection
+   The Canny edge detector is employed to identify structural boundaries. The algorithm first calculates the intensity gradients ($G_x$ and $G_y$) using Sobel operators. The edge gradient magnitude $G$ and direction $\theta$ are given by:
+
+        G = sqrt(G_x^2 + G_y^2)                                                     (2)
+        theta = arctan(G_y / G_x)                                                   (3)
+
+   Non-maximum suppression is applied to thin the edges, followed by hysteresis thresholding using user-defined low ($T_{low}$) and high ($T_{high}$) thresholds.
+
+   3.3 Lane Detection
+   The Probabilistic Hough Transform is used to detect line segments. Lines are represented in polar coordinates $(\rho, \theta)$ rather than Cartesian coordinates $(y = mx + b)$ to avoid singularity at vertical lines:
+
+        rho = x * cos(theta) + y * sin(theta)                                       (4)
+
+   where $\rho$ is the perpendicular distance from the origin to the line, and $\theta$ is the angle of the perpendicular projection.
+
+   Detected segments are filtered by slope $m$:
+
+        m = (y2 - y1) / (x2 - x1)                                                   (5)
+
+   Segments with $|m| < m_{threshold}$ are discarded. The remaining segments are grouped into left and right lanes, and their slopes and intercepts are averaged to find the best-fit lines:
+
+        y = m_{avg} * x + b_{avg}                                                   (6)
+
+   3.4 Lateral Deviation Analysis
+   The lane center $x_{lane}$ at the bottom of the frame ($y = H$) is calculated as the midpoint of the left ($x_L$) and right ($x_R$) lane intercepts:
+
+        x_{lane} = (x_L + x_R) / 2                                                  (7)
+
+   The vehicle is assumed to be centered in the frame ($x_{vehicle} = W / 2$). The lateral deviation $D$ is defined as:
+
+        D = x_{vehicle} - x_{lane}                                                  (8)
+
+   A positive $D$ indicates the vehicle is to the right of the lane center, while a negative $D$ indicates a deviation to the left.
+
+4. IMPLEMENTATION
+The system is implemented in Python using the OpenCV library for image processing and NumPy for numerical operations.
+
+   4.1 Software Stack
+   The core logic is built upon OpenCV for computer vision tasks and NumPy for efficient array manipulation. The application logic is structured with modularity in mind. The lane detection logic is encapsulated in a `HoughLaneDetector` class, inheriting from an abstract `LaneDetector` base class. This design allows for easy integration of alternative algorithms (e.g., sliding window for curved lanes) without modifying the core application logic.
+
+   4.2 GUI Implementation
+   The GUI is built using PySide6 (Qt for Python). It utilizes `QThread` to handle video processing asynchronously, ensuring that the interface remains responsive during heavy computation. The integration of Matplotlib (`FigureCanvasQTAgg`) allows for the seamless embedding of the deviation plot within the Qt application window.
+
+5. RESULTS
+The system was tested on standard dashcam footage of highway driving. The Hough Transform-based approach successfully detected lane markings in real-time. The lateral deviation estimation provided a stable and consistent metric that accurately reflected the vehicle's drift within the lane. The GUI proved to be an effective tool for visualizing the impact of different parameters, particularly in challenging lighting conditions where edge detection sensitivity needed adjustment.
+
+6. CONCLUSION
+This project successfully demonstrates a real-time lane detection and deviation estimation system using classical image processing. The resulting application provides a practical tool for understanding the mechanics of lane detection algorithms. Future work will focus on handling curved roads by implementing perspective transformation and polynomial fitting, as well as integrating the deviation metric into a closed-loop control simulation.
+
+REFERENCES
+[1]  OpenCV Team, "OpenCV-Python Tutorials," https://docs.opencv.org/master/d6/d00/tutorial_py_root.html
+[2]  R. C. Gonzalez and R. E. Woods, [Digital Image Processing], Pearson, 4th Edition (2018).
+[3]  J. Canny, "A Computational Approach to Edge Detection," IEEE Transactions on Pattern Analysis and Machine Intelligence, 8(6), 679-698 (1986).
